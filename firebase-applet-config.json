@@ -1,9 +1,12 @@
 {
-  apiKey: "AIzaSyC3wXG7M3SeeWojN-fmXp196Vu61SUxcu0",
-  authDomain: "easy-rent-application0.firebaseapp.com",
-  projectId: "easy-rent-application0",
-  storageBucket: "easy-rent-application0.firebasestorage.app",
-  messagingSenderId: "914034418308",
-  appId: "1:914034418308:web:3f4a42914e3b2326a7d8d1",
-  measurementId: "G-NWDJLGS72V"
+  "projectId": "gen-lang-client-0015130118",
+  "appId": "1:476320530176:web:ae407862289c9406b7bde5",
+  "apiKey": "AIzaSyDC02nDBDWpgEn93lQkmDNZ_8Gcn0Si4gc",
+  "authDomain": "gen-lang-client-0015130118.firebaseapp.com",
+  "firestoreDatabaseId": "ai-studio-leaseflowstudio-1ac255e6-c678-4079-82ca-e4d8d4ab1694",
+  "storageBucket": "gen-lang-client-0015130118.firebasestorage.app",
+  "messagingSenderId": "476320530176",
+  "measurementId": "",
+  "oAuthClientId": "476320530176-2mcpiermgmtlub9frjq5ivjkib1lfsbk.apps.googleusercontent.com",
+  "recaptchaSiteKey": ""
 }
