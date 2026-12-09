@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
+    <meta name="theme-color" content="#1C1917" />
+    <title>LeaseFlow Studio — Property Rental Inquiry</title>
+    <meta name="description" content="Multi-theme bilingual rental inquiry form builder and lead management dashboard with instant Google Sheets formatting." />
+    <meta property="og:title" content="LeaseFlow Studio — Property Rental Inquiry" />
+    <meta property="og:description" content="Schedule a property viewing or request full rental details in English or Spanish." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Bricolage+Grotesque:wght@500;600;700&family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&family=Outfit:wght@500;600;700&family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      @keyframes lfBootSpin {
+        0% { transform: rotateX(20deg) rotateY(0deg); }
+        50% { transform: rotateX(-16deg) rotateY(180deg); }
+        100% { transform: rotateX(20deg) rotateY(360deg); }
+      }
+      @keyframes lfBootBar {
+        0% { transform: translateX(-100%); }
+        100% { transform: translateX(220%); }
+      }
+      .lf-boot-stage {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f4efe6;
+        color: #1c1917;
+        font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+        perspective: 1200px;
+      }
+      .lf-boot-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+        padding: 32px 36px;
+        border-radius: 24px;
+        background: #fffdf8;
+        border: 1px solid #e5ddd0;
+        box-shadow: 0 12px 30px -12px rgba(45, 36, 24, 0.14);
+      }
+      .lf-boot-cube {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        background: #1c1917;
+        color: #faf7f2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 18px;
+        animation: lfBootSpin 1.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+      }
+      .lf-boot-track {
+        width: 144px;
+        height: 6px;
+        border-radius: 999px;
+        background: #e8e0d2;
+        overflow: hidden;
+      }
+      .lf-boot-fill {
+        width: 50%;
+        height: 100%;
+        border-radius: 999px;
+        background: #1c1917;
+        animation: lfBootBar 0.9s ease-in-out infinite;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <div class="lf-boot-stage" aria-label="Loading LeaseFlow Studio">
+        <div class="lf-boot-card">
+          <div class="lf-boot-cube">LF</div>
+          <div style="font-size: 14px; font-weight: 600; letter-spacing: -0.01em;">
+            Loading LeaseFlow Studio
+          </div>
+          <div class="lf-boot-track">
+            <div class="lf-boot-fill"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

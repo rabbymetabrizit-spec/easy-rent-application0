@@ -1,0 +1,701 @@
+{
+  "entities": {
+    "Workspace": {
+      "title": "Workspace",
+      "description": "Isolated Main Admin or Copy Admin workspace configuration and passcode hash.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["main", "copy"]
+        },
+        "ownerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "ownerEmail": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 48,
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "passcodeHash": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "defaultUrlPrefix": {
+          "type": "string",
+          "enum": ["f", "r", "p"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "role",
+        "ownerName",
+        "ownerUid",
+        "ownerEmail",
+        "slug",
+        "defaultUrlPrefix",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WorkspaceDirectoryEntry": {
+      "title": "WorkspaceDirectoryEntry",
+      "description": "Non-PII public lookup record for resolving /a/{slug} workspace existence and display name.",
+      "type": "object",
+      "properties": {
+        "workspaceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 48,
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "ownerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "role": {
+          "type": "string",
+          "enum": ["main", "copy"]
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["workspaceId", "slug", "ownerName", "role", "isActive", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Trusted Main Admin role registry keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "enum": ["main"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "PrivateForm": {
+      "title": "PrivateForm",
+      "description": "Admin-only property rental form configuration containing sensitive fullAddress.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "urlPrefix": {
+          "type": "string",
+          "enum": ["f", "r", "p"]
+        },
+        "workspaceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "fullAddress": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "shortAddress": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "listingLink": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "subadminName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "rentPrice": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "beds": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "baths": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "rentalType": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "propertyTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "themeId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "backgroundImage": {
+          "type": "string",
+          "maxLength": 400000
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "slug",
+        "urlPrefix",
+        "workspaceId",
+        "fullAddress",
+        "shortAddress",
+        "listingLink",
+        "subadminName",
+        "rentPrice",
+        "beds",
+        "baths",
+        "rentalType",
+        "propertyTitle",
+        "themeId",
+        "backgroundImage",
+        "isActive",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PublicForm": {
+      "title": "PublicForm",
+      "description": "Sanitized PII-free public rental form view keyed by customizable short slug (never contains fullAddress).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "urlPrefix": {
+          "type": "string",
+          "enum": ["f", "r", "p"]
+        },
+        "workspaceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "shortAddress": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "listingLink": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "subadminName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "rentPrice": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "beds": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "baths": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "rentalType": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "propertyTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "themeId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "backgroundImage": {
+          "type": "string",
+          "maxLength": 400000
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "slug",
+        "urlPrefix",
+        "workspaceId",
+        "shortAddress",
+        "listingLink",
+        "subadminName",
+        "rentPrice",
+        "beds",
+        "baths",
+        "rentalType",
+        "propertyTitle",
+        "themeId",
+        "backgroundImage",
+        "isActive",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PublicMeta": {
+      "title": "PublicMeta",
+      "description": "Public pointer to the active default rental form slug.",
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "urlPrefix": {
+          "type": "string",
+          "enum": ["f", "r", "p"]
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["slug", "urlPrefix", "updatedAt"]
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "Submitted client rental inquiry isolated per workspace with atomic duplicate lock references.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "formId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "formSlug": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "workspaceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "submittedAt": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 40
+        },
+        "dateKey": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "formattedDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{2}/\\d{2}/\\d{4}$"
+        },
+        "clientName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "clientPhone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 32
+        },
+        "occupants": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "hasPets": {
+          "type": "string",
+          "enum": ["yes", "no"]
+        },
+        "petDetails": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "moveInDate": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "inquiryIntent": {
+          "type": "string",
+          "enum": ["full_details", "tour_only"]
+        },
+        "preferredLanguage": {
+          "type": "string",
+          "enum": ["en", "es"]
+        },
+        "subadminName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "shortAddress": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "rentPrice": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "propertyTitle": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "listingLink": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "phoneLockId": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "nameLockId": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "formId",
+        "formSlug",
+        "workspaceId",
+        "submittedAt",
+        "dateKey",
+        "formattedDate",
+        "clientName",
+        "clientPhone",
+        "occupants",
+        "hasPets",
+        "petDetails",
+        "moveInDate",
+        "inquiryIntent",
+        "preferredLanguage",
+        "subadminName",
+        "shortAddress",
+        "rentPrice",
+        "propertyTitle",
+        "listingLink",
+        "phoneLockId",
+        "nameLockId",
+        "createdAt"
+      ]
+    },
+    "InquiryLock": {
+      "title": "InquiryLock",
+      "description": "PII-free atomic uniqueness lock keyed by hashed phone or hashed name per workspace.",
+      "type": "object",
+      "properties": {
+        "workspaceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "lockType": {
+          "type": "string",
+          "enum": ["phone", "name"]
+        },
+        "inquiryId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["workspaceId", "lockType", "inquiryId", "createdAt"]
+    },
+    "SavedForm": {
+      "title": "SavedForm",
+      "description": "Admin-saved rental form template/snapshot with custom title and folding folder inside a workspace.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "workspaceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "savedTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "folderName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "sourceFormId": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "urlPrefix": {
+          "type": "string",
+          "enum": ["f", "r", "p"]
+        },
+        "fullAddress": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "shortAddress": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "listingLink": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "subadminName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "rentPrice": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "beds": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "baths": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "rentalType": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "propertyTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "themeId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "backgroundImage": {
+          "type": "string",
+          "maxLength": 400000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "workspaceId",
+        "savedTitle",
+        "folderName",
+        "sourceFormId",
+        "slug",
+        "urlPrefix",
+        "fullAddress",
+        "shortAddress",
+        "listingLink",
+        "subadminName",
+        "rentPrice",
+        "beds",
+        "baths",
+        "rentalType",
+        "propertyTitle",
+        "themeId",
+        "backgroundImage",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/workspaces/{workspaceId}": {
+      "schema": { "$ref": "#/entities/Workspace" },
+      "description": "Isolated workspace records (Main Admin + Copy Admins)."
+    },
+    "/workspaceDirectory/{slug}": {
+      "schema": { "$ref": "#/entities/WorkspaceDirectoryEntry" },
+      "description": "Non-PII directory for resolving Copy Admin /a/{slug} routes."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Verified Main Admin registry."
+    },
+    "/workspaces/{workspaceId}/privateForms/{formId}": {
+      "schema": { "$ref": "#/entities/PrivateForm" },
+      "description": "Admin-only rental form configs containing sensitive fullAddress."
+    },
+    "/publicForms/{slug}": {
+      "schema": { "$ref": "#/entities/PublicForm" },
+      "description": "Sanitized public form records without fullAddress, keyed by customizable short slug."
+    },
+    "/publicMeta/{docId}": {
+      "schema": { "$ref": "#/entities/PublicMeta" },
+      "description": "Public pointer to active default form slug."
+    },
+    "/workspaces/{workspaceId}/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/Inquiry" },
+      "description": "Workspace-isolated client rental inquiries."
+    },
+    "/inquiryLocks/{lockId}": {
+      "schema": { "$ref": "#/entities/InquiryLock" },
+      "description": "PII-free hashed uniqueness locks preventing duplicate phone or name submissions."
+    },
+    "/workspaces/{workspaceId}/savedForms/{savedId}": {
+      "schema": { "$ref": "#/entities/SavedForm" },
+      "description": "Workspace-isolated saved rental form library entries with custom title and folder."
+    }
+  }
+}

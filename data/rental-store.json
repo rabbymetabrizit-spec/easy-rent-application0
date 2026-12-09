@@ -1,0 +1,98 @@
+{
+  "forms": [
+    {
+      "id": "form-wilmington-w3rd",
+      "slug": "w-3rd-st-apt-c",
+      "fullAddress": "1900 W 3rd St, APT C, Wilmington, DE 19805",
+      "shortAddress": "W 3rd St, Wilmington, DE",
+      "listingLink": "https://www.zillow.com/homedetails/1900-w-3rd-st-wilmington-de",
+      "subadminName": "Elena Vance",
+      "rentPrice": "$1,450",
+      "beds": "2",
+      "baths": "2",
+      "rentalType": "Apartment",
+      "propertyTitle": "2 Beds 2 Baths Apartment",
+      "themeId": "nordic-daylight",
+      "backgroundImage": "/src/assets/images/bg_nordic_apartment_1796670083968.jpg",
+      "isActive": true,
+      "createdAt": "2026-12-06T10:00:00.000Z",
+      "updatedAt": "2026-12-06T10:00:00.000Z"
+    },
+    {
+      "id": "form-oakwood-house",
+      "slug": "oakwood-2b2b-house",
+      "fullAddress": "412 N Franklin St, Wilmington, DE 19801",
+      "shortAddress": "N Franklin St, Wilmington, DE",
+      "listingLink": "https://www.apartments.com/412-n-franklin-st-wilmington-de",
+      "subadminName": "Marcus Reed",
+      "rentPrice": "$1,890",
+      "beds": "2",
+      "baths": "2",
+      "rentalType": "House",
+      "propertyTitle": "2 Beds 2 Baths House",
+      "themeId": "obsidian-penthouse",
+      "backgroundImage": "/src/assets/images/bg_penthouse_night_1796670084077.jpg",
+      "isActive": true,
+      "createdAt": "2026-12-06T14:30:00.000Z",
+      "updatedAt": "2026-12-06T14:30:00.000Z"
+    }
+  ],
+  "submissions": [
+    {
+      "id": "sub-mxdo137s-efd2",
+      "formId": "form-wilmington-w3rd",
+      "formSlug": "w-3rd-st-apt-c",
+      "submittedAt": "2026-12-07T19:30:49.096Z",
+      "dateKey": "2026-12-07",
+      "formattedDate": "07/12/2026",
+      "clientName": "Rabby Hasan",
+      "clientPhone": "01755453753",
+      "occupants": "1 Person",
+      "hasPets": "no",
+      "petDetails": "",
+      "moveInDate": "",
+      "inquiryIntent": "full_details",
+      "preferredLanguage": "en",
+      "subadminName": "Elena Vance",
+      "shortAddress": "W 3rd St, Wilmington, DE",
+      "rentPrice": "$1,450",
+      "propertyTitle": "2 Beds 2 Baths Apartment",
+      "fullAddress": "1900 W 3rd St, APT C, Wilmington, DE 19805",
+      "listingLink": "https://www.zillow.com/homedetails/1900-w-3rd-st-wilmington-de"
+    },
+    {
+      "id": "sub-demo-1",
+      "formId": "form-wilmington-w3rd",
+      "formSlug": "w-3rd-st-apt-c",
+      "submittedAt": "2026-12-07T15:20:00.000Z",
+      "dateKey": "2026-12-07",
+      "formattedDate": "07/12/2026",
+      "clientName": "Sofia Morales",
+      "clientPhone": "(302) 555-0148",
+      "occupants": "2 People",
+      "hasPets": "no",
+      "petDetails": "",
+      "moveInDate": "2027-01-01",
+      "inquiryIntent": "tour_only",
+      "preferredLanguage": "es",
+      "subadminName": "Elena Vance",
+      "shortAddress": "W 3rd St, Wilmington, DE",
+      "rentPrice": "$1,450",
+      "propertyTitle": "2 Beds 2 Baths Apartment",
+      "fullAddress": "1900 W 3rd St, APT C, Wilmington, DE 19805",
+      "listingLink": "https://www.zillow.com/homedetails/1900-w-3rd-st-wilmington-de"
+    }
+  ],
+  "settings": {
+    "passcodeHash": "ad1cdd596f8e3a6ac8981ce2a02fd2718daa56822f641cc2414982ceef9bb81b",
+    "googleSheetWebhookUrl": "",
+    "sheetLocked": false
+  },
+  "copyAdmins": [],
+  "deletedCopyAdminIds": [
+    "ca-mxdszoj6-2op1",
+    "ca-nonexistent-id",
+    "ca-mxdtw2cu-cby4",
+    "ca-mxdue88t-jyhw"
+  ]
+}

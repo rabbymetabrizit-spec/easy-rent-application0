@@ -1,0 +1,462 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // -------------------------------------------------------------------------
+    // Global Default-Deny Safety Net
+    // -------------------------------------------------------------------------
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Primitive Helpers
+    // -------------------------------------------------------------------------
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidSlug(slug) {
+      return slug is string && slug.size() >= 2 && slug.size() <= 64 && slug.matches('^[a-z0-9\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAuthAccount() {
+      return isSignedIn() &&
+        request.auth.token.email is string &&
+        request.auth.token.email.matches('^[a-z0-9][a-z0-9_.\\-]{2,31}@auth\\.leaseflow\\.app$');
+    }
+
+    function isMainAdmin() {
+      return isAuthAccount() &&
+        request.auth.token.email == 'rabbyhasan9868@auth.leaseflow.app';
+    }
+
+    function isNonMainAuthUser() {
+      return isAuthAccount() &&
+        request.auth.token.email != 'rabbyhasan9868@auth.leaseflow.app';
+    }
+
+    function isCopyAdminForWorkspace(wsId) {
+      return isNonMainAuthUser() &&
+        isValidId(wsId) &&
+        wsId != 'main' &&
+        exists(/databases/$(database)/documents/workspaces/$(wsId)) &&
+        (
+          get(/databases/$(database)/documents/workspaces/$(wsId)).data.ownerUid == request.auth.uid ||
+          (
+            get(/databases/$(database)/documents/workspaces/$(wsId)).data.ownerEmail is string &&
+            get(/databases/$(database)/documents/workspaces/$(wsId)).data.ownerEmail.size() > 3 &&
+            get(/databases/$(database)/documents/workspaces/$(wsId)).data.ownerEmail == request.auth.token.email
+          )
+        );
+    }
+
+    function canAccessWorkspace(wsId) {
+      return isMainAdmin() || isCopyAdminForWorkspace(wsId);
+    }
+
+    function canAccessWorkspaceOrAfter(wsId) {
+      return isMainAdmin() ||
+        isCopyAdminForWorkspace(wsId) ||
+        (
+          isNonMainAuthUser() &&
+          isValidId(wsId) &&
+          wsId != 'main' &&
+          existsAfter(/databases/$(database)/documents/workspaces/$(wsId)) &&
+          getAfter(/databases/$(database)/documents/workspaces/$(wsId)).data.role == 'copy' &&
+          getAfter(/databases/$(database)/documents/workspaces/$(wsId)).data.ownerUid == request.auth.uid &&
+          getAfter(/databases/$(database)/documents/workspaces/$(wsId)).data.ownerEmail == request.auth.token.email
+        );
+    }
+
+    // -------------------------------------------------------------------------
+    // Validation Blueprints (Anti-Update-Gap)
+    // -------------------------------------------------------------------------
+    function isValidAdminUser(data, uidParam) {
+      return data.keys().hasAll(['uid', 'email', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'role', 'createdAt']) &&
+        data.uid is string && data.uid == uidParam && isValidId(data.uid) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        data.role == 'main' &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidWorkspace(data, wsId) {
+      return data.keys().hasAll([
+          'id', 'role', 'ownerName', 'ownerUid', 'ownerEmail',
+          'slug', 'defaultUrlPrefix', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'role', 'ownerName', 'ownerUid', 'ownerEmail',
+          'slug', 'passcodeHash', 'defaultUrlPrefix', 'createdAt', 'updatedAt'
+        ]) &&
+        data.id is string && data.id == wsId && isValidId(data.id) &&
+        data.role is string && (data.role == 'main' || data.role == 'copy') &&
+        data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 80 &&
+        data.ownerUid is string && data.ownerUid.size() <= 128 &&
+        data.ownerEmail is string && data.ownerEmail.size() <= 160 &&
+        isValidSlug(data.slug) && data.slug.size() <= 48 &&
+        (!('passcodeHash' in data) || (data.passcodeHash is string && data.passcodeHash.size() == 64 && data.passcodeHash.matches('^[a-f0-9]{64}$'))) &&
+        data.defaultUrlPrefix is string && (data.defaultUrlPrefix == 'f' || data.defaultUrlPrefix == 'r' || data.defaultUrlPrefix == 'p') &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidWorkspaceDirectoryEntry(data, slugParam) {
+      return data.keys().hasAll(['workspaceId', 'slug', 'ownerName', 'role', 'isActive', 'updatedAt']) &&
+        data.keys().hasOnly(['workspaceId', 'slug', 'ownerName', 'role', 'isActive', 'updatedAt']) &&
+        isValidId(data.workspaceId) && data.workspaceId.size() <= 64 &&
+        isValidSlug(data.slug) && data.slug == slugParam && data.slug.size() <= 48 &&
+        data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 80 &&
+        data.role is string && (data.role == 'main' || data.role == 'copy') &&
+        data.isActive is bool &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPrivateForm(data, wsId, formIdParam) {
+      return data.keys().hasAll([
+          'id', 'slug', 'urlPrefix', 'workspaceId', 'fullAddress', 'shortAddress',
+          'listingLink', 'subadminName', 'rentPrice', 'beds', 'baths', 'rentalType',
+          'propertyTitle', 'themeId', 'backgroundImage', 'isActive', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'slug', 'urlPrefix', 'workspaceId', 'fullAddress', 'shortAddress',
+          'listingLink', 'subadminName', 'rentPrice', 'beds', 'baths', 'rentalType',
+          'propertyTitle', 'themeId', 'backgroundImage', 'isActive', 'createdAt', 'updatedAt'
+        ]) &&
+        data.id is string && data.id == formIdParam && isValidId(data.id) && data.id.size() <= 80 &&
+        isValidSlug(data.slug) &&
+        data.urlPrefix is string && (data.urlPrefix == 'f' || data.urlPrefix == 'r' || data.urlPrefix == 'p') &&
+        data.workspaceId is string && data.workspaceId == wsId && isValidId(data.workspaceId) &&
+        data.fullAddress is string && data.fullAddress.size() >= 1 && data.fullAddress.size() <= 300 &&
+        data.shortAddress is string && data.shortAddress.size() >= 1 && data.shortAddress.size() <= 180 &&
+        data.listingLink is string && data.listingLink.size() <= 500 &&
+        data.subadminName is string && data.subadminName.size() >= 1 && data.subadminName.size() <= 80 &&
+        data.rentPrice is string && data.rentPrice.size() >= 1 && data.rentPrice.size() <= 40 &&
+        data.beds is string && data.beds.size() <= 24 &&
+        data.baths is string && data.baths.size() <= 24 &&
+        data.rentalType is string && data.rentalType.size() <= 40 &&
+        data.propertyTitle is string && data.propertyTitle.size() >= 1 && data.propertyTitle.size() <= 120 &&
+        data.themeId is string && data.themeId.size() >= 2 && data.themeId.size() <= 40 &&
+        data.backgroundImage is string && data.backgroundImage.size() <= 400000 &&
+        data.isActive is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPublicForm(data, slugParam) {
+      return data.keys().hasAll([
+          'id', 'slug', 'urlPrefix', 'workspaceId', 'shortAddress',
+          'listingLink', 'subadminName', 'rentPrice', 'beds', 'baths', 'rentalType',
+          'propertyTitle', 'themeId', 'backgroundImage', 'isActive', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'slug', 'urlPrefix', 'workspaceId', 'shortAddress',
+          'listingLink', 'subadminName', 'rentPrice', 'beds', 'baths', 'rentalType',
+          'propertyTitle', 'themeId', 'backgroundImage', 'isActive', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) && data.id.size() <= 80 &&
+        isValidSlug(data.slug) && data.slug == slugParam &&
+        data.urlPrefix is string && (data.urlPrefix == 'f' || data.urlPrefix == 'r' || data.urlPrefix == 'p') &&
+        isValidId(data.workspaceId) && data.workspaceId.size() <= 64 &&
+        data.shortAddress is string && data.shortAddress.size() >= 1 && data.shortAddress.size() <= 180 &&
+        data.listingLink is string && data.listingLink.size() <= 500 &&
+        data.subadminName is string && data.subadminName.size() >= 1 && data.subadminName.size() <= 80 &&
+        data.rentPrice is string && data.rentPrice.size() >= 1 && data.rentPrice.size() <= 40 &&
+        data.beds is string && data.beds.size() <= 24 &&
+        data.baths is string && data.baths.size() <= 24 &&
+        data.rentalType is string && data.rentalType.size() <= 40 &&
+        data.propertyTitle is string && data.propertyTitle.size() >= 1 && data.propertyTitle.size() <= 120 &&
+        data.themeId is string && data.themeId.size() >= 2 && data.themeId.size() <= 40 &&
+        data.backgroundImage is string && data.backgroundImage.size() <= 400000 &&
+        data.isActive is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPublicMeta(data) {
+      return data.keys().hasAll(['slug', 'urlPrefix', 'updatedAt']) &&
+        data.keys().hasOnly(['slug', 'urlPrefix', 'updatedAt']) &&
+        isValidSlug(data.slug) &&
+        data.urlPrefix is string && (data.urlPrefix == 'f' || data.urlPrefix == 'r' || data.urlPrefix == 'p') &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidInquiry(data, wsId, inquiryIdParam) {
+      return data.keys().hasAll([
+          'id', 'formId', 'formSlug', 'workspaceId', 'submittedAt', 'dateKey', 'formattedDate',
+          'clientName', 'clientPhone', 'occupants', 'hasPets', 'petDetails', 'moveInDate',
+          'inquiryIntent', 'preferredLanguage', 'subadminName', 'shortAddress', 'rentPrice',
+          'propertyTitle', 'listingLink', 'phoneLockId', 'nameLockId', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'formId', 'formSlug', 'workspaceId', 'submittedAt', 'dateKey', 'formattedDate',
+          'clientName', 'clientPhone', 'occupants', 'hasPets', 'petDetails', 'moveInDate',
+          'inquiryIntent', 'preferredLanguage', 'subadminName', 'shortAddress', 'rentPrice',
+          'propertyTitle', 'listingLink', 'phoneLockId', 'nameLockId', 'createdAt'
+        ]) &&
+        data.id is string && data.id == inquiryIdParam && isValidId(data.id) && data.id.size() <= 80 &&
+        isValidId(data.formId) && data.formId.size() <= 80 &&
+        isValidSlug(data.formSlug) &&
+        data.workspaceId is string && data.workspaceId == wsId && isValidId(data.workspaceId) && data.workspaceId.size() <= 64 &&
+        data.submittedAt is string && data.submittedAt.size() >= 10 && data.submittedAt.size() <= 40 &&
+        data.dateKey is string && data.dateKey.size() == 10 && data.dateKey.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+        data.formattedDate is string && data.formattedDate.size() == 10 && data.formattedDate.matches('^\\d{2}/\\d{2}/\\d{4}$') &&
+        data.clientName is string && data.clientName.size() >= 1 && data.clientName.size() <= 100 &&
+        data.clientPhone is string && data.clientPhone.size() >= 7 && data.clientPhone.size() <= 32 &&
+        data.occupants is string && data.occupants.size() >= 1 && data.occupants.size() <= 60 &&
+        data.hasPets is string && (data.hasPets == 'yes' || data.hasPets == 'no') &&
+        data.petDetails is string && data.petDetails.size() <= 160 &&
+        data.moveInDate is string && data.moveInDate.size() <= 32 &&
+        data.inquiryIntent is string && (data.inquiryIntent == 'full_details' || data.inquiryIntent == 'tour_only') &&
+        data.preferredLanguage is string && (data.preferredLanguage == 'en' || data.preferredLanguage == 'es') &&
+        data.subadminName is string && data.subadminName.size() <= 80 &&
+        data.shortAddress is string && data.shortAddress.size() <= 180 &&
+        data.rentPrice is string && data.rentPrice.size() <= 40 &&
+        data.propertyTitle is string && data.propertyTitle.size() <= 120 &&
+        data.listingLink is string && data.listingLink.size() <= 500 &&
+        isValidId(data.phoneLockId) && data.phoneLockId.size() >= 6 &&
+        isValidId(data.nameLockId) && data.nameLockId.size() >= 6 &&
+        data.phoneLockId != data.nameLockId &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidInquiryLock(data) {
+      return data.keys().hasAll(['workspaceId', 'lockType', 'inquiryId', 'createdAt']) &&
+        data.keys().hasOnly(['workspaceId', 'lockType', 'inquiryId', 'createdAt']) &&
+        isValidId(data.workspaceId) && data.workspaceId.size() <= 64 &&
+        data.lockType is string && (data.lockType == 'phone' || data.lockType == 'name') &&
+        isValidId(data.inquiryId) && data.inquiryId.size() <= 80 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidSavedForm(data, wsId, savedIdParam) {
+      return data.keys().hasAll([
+          'id', 'workspaceId', 'savedTitle', 'folderName', 'sourceFormId',
+          'slug', 'urlPrefix', 'fullAddress', 'shortAddress', 'listingLink',
+          'subadminName', 'rentPrice', 'beds', 'baths', 'rentalType',
+          'propertyTitle', 'themeId', 'backgroundImage', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'workspaceId', 'savedTitle', 'folderName', 'sourceFormId',
+          'slug', 'urlPrefix', 'fullAddress', 'shortAddress', 'listingLink',
+          'subadminName', 'rentPrice', 'beds', 'baths', 'rentalType',
+          'propertyTitle', 'themeId', 'backgroundImage', 'createdAt', 'updatedAt'
+        ]) &&
+        data.id is string && data.id == savedIdParam && isValidId(data.id) && data.id.size() <= 80 &&
+        data.workspaceId is string && data.workspaceId == wsId && isValidId(data.workspaceId) && data.workspaceId.size() <= 64 &&
+        data.savedTitle is string && data.savedTitle.size() >= 1 && data.savedTitle.size() <= 120 &&
+        data.folderName is string && data.folderName.size() >= 1 && data.folderName.size() <= 60 &&
+        data.sourceFormId is string && data.sourceFormId.size() <= 80 &&
+        isValidSlug(data.slug) &&
+        data.urlPrefix is string && (data.urlPrefix == 'f' || data.urlPrefix == 'r' || data.urlPrefix == 'p') &&
+        data.fullAddress is string && data.fullAddress.size() >= 1 && data.fullAddress.size() <= 300 &&
+        data.shortAddress is string && data.shortAddress.size() >= 1 && data.shortAddress.size() <= 180 &&
+        data.listingLink is string && data.listingLink.size() <= 500 &&
+        data.subadminName is string && data.subadminName.size() >= 1 && data.subadminName.size() <= 80 &&
+        data.rentPrice is string && data.rentPrice.size() >= 1 && data.rentPrice.size() <= 40 &&
+        data.beds is string && data.beds.size() <= 24 &&
+        data.baths is string && data.baths.size() <= 24 &&
+        data.rentalType is string && data.rentalType.size() <= 40 &&
+        data.propertyTitle is string && data.propertyTitle.size() >= 1 && data.propertyTitle.size() <= 120 &&
+        data.themeId is string && data.themeId.size() >= 2 && data.themeId.size() <= 40 &&
+        data.backgroundImage is string && data.backgroundImage.size() <= 400000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection Rules
+    // -------------------------------------------------------------------------
+    match /test/{docId} {
+      allow get: if isValidId(docId) && docId == 'connection';
+      allow list, write: if false;
+    }
+
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && isMainAdmin();
+      allow list: if isMainAdmin();
+      allow create: if isMainAdmin() && isValidId(userId) && isValidAdminUser(incoming(), userId) && incoming().createdAt == request.time;
+      allow update: if isMainAdmin() && isValidId(userId) && isValidAdminUser(incoming(), userId) && incoming().createdAt == existing().createdAt;
+      allow delete: if isMainAdmin() && isValidId(userId);
+    }
+
+    match /workspaces/{workspaceId} {
+      allow get: if isValidId(workspaceId) && canAccessWorkspace(workspaceId);
+      allow list: if isMainAdmin() || (
+        isAuthAccount() &&
+        resource.data.role == 'copy' &&
+        resource.data.ownerEmail == request.auth.token.email
+      );
+      allow create: if isValidId(workspaceId) &&
+        isValidWorkspace(incoming(), workspaceId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time && (
+          isMainAdmin() || (
+            isNonMainAuthUser() &&
+            workspaceId != 'main' &&
+            incoming().role == 'copy' &&
+            incoming().ownerUid == request.auth.uid &&
+            incoming().ownerEmail == request.auth.token.email &&
+            existsAfter(/databases/$(database)/documents/workspaceDirectory/$(incoming().slug))
+          )
+        );
+      allow update: if isValidId(workspaceId) &&
+        isValidWorkspace(incoming(), workspaceId) &&
+        incoming().id == existing().id &&
+        incoming().role == existing().role &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isMainAdmin() || (
+            isCopyAdminForWorkspace(workspaceId) &&
+            incoming().ownerEmail == existing().ownerEmail &&
+            incoming().slug == existing().slug &&
+            (incoming().ownerUid == existing().ownerUid || (existing().ownerUid == '' && incoming().ownerUid == request.auth.uid)) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['ownerUid', 'defaultUrlPrefix', 'updatedAt'])
+          )
+        );
+      allow delete: if isMainAdmin() && isValidId(workspaceId) && workspaceId != 'main';
+
+      // Subcollection: Admin-only privateForms (holds sensitive fullAddress)
+      match /privateForms/{formId} {
+        allow get: if isValidId(workspaceId) && isValidId(formId) && canAccessWorkspace(workspaceId);
+        allow list: if isValidId(workspaceId) && canAccessWorkspace(workspaceId);
+        allow create: if isValidId(workspaceId) && isValidId(formId) &&
+          canAccessWorkspaceOrAfter(workspaceId) &&
+          (exists(/databases/$(database)/documents/workspaces/$(workspaceId)) ||
+           existsAfter(/databases/$(database)/documents/workspaces/$(workspaceId))) &&
+          isValidPrivateForm(incoming(), workspaceId, formId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(workspaceId) && isValidId(formId) &&
+          canAccessWorkspace(workspaceId) &&
+          isValidPrivateForm(incoming(), workspaceId, formId) &&
+          incoming().id == existing().id &&
+          incoming().workspaceId == existing().workspaceId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time;
+        allow delete: if isValidId(workspaceId) && isValidId(formId) && canAccessWorkspace(workspaceId);
+      }
+
+      // Subcollection: Workspace-isolated client inquiries (Master Gate bound by workspaceId)
+      match /inquiries/{inquiryId} {
+        allow get: if isValidId(workspaceId) && isValidId(inquiryId) && canAccessWorkspace(workspaceId);
+        allow list: if isValidId(workspaceId) && canAccessWorkspace(workspaceId);
+        allow create: if isValidId(workspaceId) && isValidId(inquiryId) &&
+          isValidInquiry(incoming(), workspaceId, inquiryId) &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/publicForms/$(incoming().formSlug)) &&
+          get(/databases/$(database)/documents/publicForms/$(incoming().formSlug)).data.workspaceId == workspaceId &&
+          existsAfter(/databases/$(database)/documents/inquiryLocks/$(incoming().phoneLockId)) &&
+          existsAfter(/databases/$(database)/documents/inquiryLocks/$(incoming().nameLockId));
+        allow update: if false;
+        allow delete: if isValidId(workspaceId) && isValidId(inquiryId) && canAccessWorkspace(workspaceId);
+      }
+
+      // Subcollection: Workspace-isolated savedForms library (title + folder + snapshot)
+      match /savedForms/{savedId} {
+        allow get: if isValidId(workspaceId) && isValidId(savedId) && canAccessWorkspace(workspaceId);
+        allow list: if isValidId(workspaceId) && canAccessWorkspace(workspaceId);
+        allow create: if isValidId(workspaceId) && isValidId(savedId) &&
+          canAccessWorkspace(workspaceId) &&
+          exists(/databases/$(database)/documents/workspaces/$(workspaceId)) &&
+          isValidSavedForm(incoming(), workspaceId, savedId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(workspaceId) && isValidId(savedId) &&
+          canAccessWorkspace(workspaceId) &&
+          isValidSavedForm(incoming(), workspaceId, savedId) &&
+          incoming().id == existing().id &&
+          incoming().workspaceId == existing().workspaceId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'savedTitle', 'folderName', 'slug', 'urlPrefix', 'fullAddress',
+            'shortAddress', 'listingLink', 'subadminName', 'rentPrice', 'beds',
+            'baths', 'rentalType', 'propertyTitle', 'themeId', 'backgroundImage',
+            'updatedAt'
+          ]);
+        allow delete: if isValidId(workspaceId) && isValidId(savedId) && canAccessWorkspace(workspaceId);
+      }
+    }
+
+    match /workspaceDirectory/{slug} {
+      allow get: if isValidSlug(slug);
+      allow list: if isMainAdmin();
+      allow create: if isValidSlug(slug) &&
+        isValidWorkspaceDirectoryEntry(incoming(), slug) &&
+        incoming().updatedAt == request.time && (
+          isMainAdmin() || (
+            isNonMainAuthUser() &&
+            slug != 'main' &&
+            incoming().role == 'copy' &&
+            existsAfter(/databases/$(database)/documents/workspaces/$(incoming().workspaceId)) &&
+            getAfter(/databases/$(database)/documents/workspaces/$(incoming().workspaceId)).data.role == 'copy' &&
+            getAfter(/databases/$(database)/documents/workspaces/$(incoming().workspaceId)).data.ownerUid == request.auth.uid &&
+            getAfter(/databases/$(database)/documents/workspaces/$(incoming().workspaceId)).data.ownerEmail == request.auth.token.email
+          )
+        );
+      allow update: if isMainAdmin() &&
+        isValidSlug(slug) &&
+        isValidWorkspaceDirectoryEntry(incoming(), slug) &&
+        incoming().workspaceId == existing().workspaceId &&
+        incoming().role == existing().role &&
+        incoming().updatedAt == request.time;
+      allow delete: if isMainAdmin() && isValidSlug(slug) && slug != 'main';
+    }
+
+    match /publicForms/{slug} {
+      allow get: if isValidSlug(slug);
+      allow list: if isMainAdmin();
+      allow create: if isValidSlug(slug) &&
+        isValidPublicForm(incoming(), slug) &&
+        canAccessWorkspaceOrAfter(incoming().workspaceId) &&
+        (exists(/databases/$(database)/documents/workspaces/$(incoming().workspaceId)) ||
+         existsAfter(/databases/$(database)/documents/workspaces/$(incoming().workspaceId))) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidSlug(slug) &&
+        isValidPublicForm(incoming(), slug) &&
+        canAccessWorkspace(existing().workspaceId) &&
+        incoming().id == existing().id &&
+        incoming().workspaceId == existing().workspaceId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+      allow delete: if isValidSlug(slug) && canAccessWorkspace(existing().workspaceId);
+    }
+
+    match /publicMeta/{docId} {
+      allow get: if isValidId(docId) && docId == 'defaultForm';
+      allow list: if isMainAdmin();
+      allow create, update: if isMainAdmin() &&
+        isValidId(docId) &&
+        docId == 'defaultForm' &&
+        isValidPublicMeta(incoming()) &&
+        incoming().updatedAt == request.time;
+      allow delete: if isMainAdmin() && isValidId(docId);
+    }
+
+    match /inquiryLocks/{lockId} {
+      allow get: if isValidId(lockId);
+      allow list: if isMainAdmin();
+      allow create: if isValidId(lockId) &&
+        isValidInquiryLock(incoming()) &&
+        incoming().createdAt == request.time &&
+        existsAfter(/databases/$(database)/documents/workspaces/$(incoming().workspaceId)/inquiries/$(incoming().inquiryId));
+      allow update: if false;
+      allow delete: if isValidId(lockId) && canAccessWorkspace(existing().workspaceId);
+    }
+  }
+}

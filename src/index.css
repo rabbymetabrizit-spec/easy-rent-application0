@@ -1,0 +1,160 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    margin: 0;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tactile Real-Object Cream & Dark Elevation Shadows */
+.tactile-cream-card {
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.85) inset,
+    0 10px 28px -12px rgba(45, 36, 24, 0.14),
+    0 2px 6px -1px rgba(45, 36, 24, 0.06);
+  transition: box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1), transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark .tactile-cream-card {
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.06) inset,
+    0 14px 32px -12px rgba(0, 0, 0, 0.65),
+    0 2px 8px -1px rgba(0, 0, 0, 0.4);
+}
+
+.tactile-btn {
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.25) inset,
+    0 3px 8px -2px rgba(28, 25, 23, 0.25);
+}
+
+/* Live Animated Architectural Grid for Main & Copy Admin */
+@keyframes adminGridDrift {
+  0% {
+    background-position: 0px 0px;
+  }
+  100% {
+    background-position: 44px 44px;
+  }
+}
+
+.admin-live-grid {
+  background-image:
+    linear-gradient(to right, rgba(120, 113, 108, 0.12) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(120, 113, 108, 0.12) 1px, transparent 1px);
+  background-size: 44px 44px;
+  animation: adminGridDrift 28s linear infinite;
+}
+
+.dark .admin-live-grid {
+  background-image:
+    linear-gradient(to right, rgba(214, 199, 178, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(214, 199, 178, 0.08) 1px, transparent 1px);
+}
+
+/* 3D Perspective Container */
+.perspective-stage {
+  perspective: 1400px;
+  transform-style: preserve-3d;
+}
+
+@keyframes orbitSpin3D {
+  0% {
+    transform: rotateX(22deg) rotateY(0deg);
+  }
+  50% {
+    transform: rotateX(-18deg) rotateY(180deg);
+  }
+  100% {
+    transform: rotateX(22deg) rotateY(360deg);
+  }
+}
+
+.animate-orbit-3d {
+  animation: orbitSpin3D 1.15s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  transform-style: preserve-3d;
+}
+
+/* Custom theme animation helpers */
+@keyframes shimmerSlide {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+@keyframes subtleFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes pulseRing {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(1.12);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.12);
+    opacity: 0;
+  }
+}
+
+@keyframes clickRipple {
+  0% {
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.8);
+    opacity: 0;
+  }
+}
+
+.animate-shimmer-slide {
+  animation: shimmerSlide 2.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.animate-subtle-float {
+  animation: subtleFloat 5.5s ease-in-out infinite;
+}
+
+.animate-pulse-ring {
+  animation: pulseRing 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.animate-click-ripple {
+  animation: clickRipple 550ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-shimmer-slide,
+  .animate-subtle-float,
+  .animate-pulse-ring,
+  .animate-click-ripple,
+  .animate-orbit-3d,
+  .admin-live-grid {
+    animation: none !important;
+  }
+}

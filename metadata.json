@@ -1,0 +1,8 @@
+{
+  "name": "LeaseFlow Studio",
+  "description": "Multi-theme bilingual rental inquiry form builder and lead management dashboard with instant Google Sheets formatting.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
